@@ -2,7 +2,23 @@
   "required": true,
   "package": "xyz.nikitacartes.personalborders.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "BedBlockMixin",
+    "CollisionViewMixin",
+    "DismountingMixin",
+    "EndPortalBlockMixin",
+    "EntityMixin",
+    "LivingEntityMixin",
+    "NetherPortalBlockMixin",
+    "PlayerManagerMixin",
+    "PortalForcerMixin",
+    "PrepareSpawnTaskMixin",
+    "ServerPlayerEntityMixin",
+    "ServerPlayNetworkHandlerMixin",
+    "ServerWorldMixin",
+    "SpawnLocatingMixin",
+    "TeleportTargetMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -12,7 +12,7 @@
 		"sources": "https://github.com/NikitaCartes/Personal-Borders"
 	},
 	"license": "MIT",
-	"environment": "*",
+	"environment": "server",
 	"entrypoints": {
 		"main": [
 			"xyz.nikitacartes.personalborders.PersonalBorders"
@@ -25,7 +25,7 @@
 	"depends": {
 		"fabricloader": ">=${loader_version}",
 		"minecraft": "${supported_minecraft_version}",
-		"java": ">=21",
+		"java": ">=${java_version}",
 		"fabric-api": "*",
 		"luckperms": "*"
 	}

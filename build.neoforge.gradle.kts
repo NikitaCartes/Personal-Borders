@@ -41,7 +41,7 @@ neoForge {
         }
     }
     mods {
-        create(property("mod_id").toString()) {
+        create("personal_borders") {
             sourceSet(sourceSets.main.get())
         }
     }

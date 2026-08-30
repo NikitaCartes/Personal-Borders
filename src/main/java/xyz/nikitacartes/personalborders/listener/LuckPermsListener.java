@@ -59,7 +59,7 @@ public class LuckPermsListener {
     private void onNodeClear(NodeClearEvent e) {
         for (Node node : e.getNodes()) {
             if (!node.getKey().startsWith("personal-borders") && !node.getKey().startsWith("group.")) {
-                return;
+                continue;
             }
 
             if (e.isUser()) {

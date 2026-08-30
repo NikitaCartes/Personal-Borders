@@ -58,7 +58,8 @@ val modExpansions = mapOf(
     "version" to project.version.toString(),
     "supported_minecraft_version" to property("supported_minecraft_version").toString(),
     "accessWidener" to awFile,
-    "loader_version" to property("loader_version").toString()
+    "loader_version" to property("loader_version").toString(),
+    "java_version" to property("java_version").toString()
 )
 
 tasks.processResources {

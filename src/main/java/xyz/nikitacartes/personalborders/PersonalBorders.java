@@ -35,6 +35,8 @@ import xyz.nikitacartes.personalborders.listener.LuckPermsListener;
 import xyz.nikitacartes.personalborders.utils.BorderCache;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 import static xyz.nikitacartes.personalborders.utils.PersonalBordersLogger.LogDebug;
 import static xyz.nikitacartes.personalborders.utils.PersonalBordersLogger.LogInfo;
@@ -42,13 +44,16 @@ import static xyz.nikitacartes.personalborders.utils.PersonalBordersLogger.LogIn
 //? if fabric {
 public class PersonalBorders implements ModInitializer {
 //?} else {
-/*@net.neoforged.fml.common.Mod("personal-borders")
+/*@net.neoforged.fml.common.Mod("personal_borders")
 public class PersonalBorders {
 *///?}
     public static MinecraftServer server;
     public static LuckPerms luckPerms;
 
-    public static Map<UUID, BorderCache> borders = new HashMap<>();
+    public static Map<UUID, BorderCache> borders = new ConcurrentHashMap<>();
+
+    // Async offline-load throttle: per-tick hot paths share one loadUser per UUID per 5s.
+    private static final Map<UUID, Long> missThrottle = new ConcurrentHashMap<>();
 
     // Border for vanilla lookups that carry no entity: DismountHelper.findSafeDismountLocation and
     // PlayerSpawnFinder.findSpawn (1.21.9+). Every caller sets it first. Server thread only.
@@ -186,20 +191,38 @@ public class PersonalBorders {
         if (borderCache != null) {
             return borderCache;
         }
+        if (luckPerms == null || server == null) {
+            return null;
+        }
         User user = luckPerms.getUserManager().getUser(uuid);
         if (user != null) {
             return getBorderCache(user.resolveInheritedNodes(QueryOptions.nonContextual()));
         }
 
-        LogDebug("Loading border for offline player: " + uuid);
-        user = luckPerms.getUserManager().loadUser(uuid).join(); // ToDo: This is blocking, find a better way.
-        if (user != null) {
-            return getBorderCache(user.resolveInheritedNodes(QueryOptions.nonContextual()));
+        // Never block the server thread on storage I/O: fan out at most one
+        // async loadUser per UUID per 5s, vanilla border applies until it lands.
+        long now = System.nanoTime();
+        Long lastMiss = missThrottle.get(uuid);
+        if (lastMiss != null && now - lastMiss < TimeUnit.SECONDS.toNanos(5)) {
+            return null;
         }
+        missThrottle.put(uuid, now);
+        LogDebug("Loading border for offline player: " + uuid);
+        luckPerms.getUserManager().loadUser(uuid).thenAcceptAsync(loaded -> {
+            if (loaded == null || server == null) {
+                return;
+            }
+            missThrottle.remove(uuid);
+            BorderCache bc = getBorderCache(loaded.resolveInheritedNodes(QueryOptions.nonContextual()));
+            server.execute(() -> borders.put(uuid, bc));
+        });
         return null;
     }
 
     public static BorderCache getBorderCache(Entity entity) {
+        if (server == null) {
+            return null;
+        }
         UUID uuid = getCorrectUuid(entity);
         if (uuid == null) {
             return null;
