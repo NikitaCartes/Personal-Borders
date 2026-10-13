@@ -40,6 +40,7 @@ import java.util.concurrent.TimeUnit;
 
 import static xyz.nikitacartes.personalborders.utils.PersonalBordersLogger.LogDebug;
 import static xyz.nikitacartes.personalborders.utils.PersonalBordersLogger.LogInfo;
+import static xyz.nikitacartes.personalborders.utils.PersonalBordersLogger.LogWarn;
 
 //? if fabric {
 public class PersonalBorders implements ModInitializer {
@@ -92,7 +93,12 @@ public class PersonalBorders {
         LogInfo("Loading borders for all users...");
         long startTime = System.currentTimeMillis();
         luckPerms.getUserManager().getUniqueUsers().join().forEach(user -> {
-            borders.put(user, getOfflineBorderCache(user));
+            BorderCache borderCache = user == null ? null : getOfflineBorderCache(user);
+            if (borderCache == null) {
+                LogWarn("Skipping border load for user with no cached data: " + user);
+                return;
+            }
+            borders.put(user, borderCache);
         });
         LogInfo("Loaded borders for all users in " + (System.currentTimeMillis() - startTime) + "ms");
 
