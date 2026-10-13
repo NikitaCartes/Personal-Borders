@@ -21,14 +21,14 @@ public class EntityMixin {
 
     // 26.2: the border lookup moved to collectCollidersIgnoringWorldBorder.
     //? if <26.2 {
-    @WrapOperation(method = "collectColliders(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
+    /*@WrapOperation(method = "collectColliders(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;getWorldBorder()Lnet/minecraft/world/level/border/WorldBorder;"))
-    //?} else {
-    /*@WrapOperation(method = "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
+    *///?} else {
+    @WrapOperation(method = "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;getWorldBorder()Lnet/minecraft/world/level/border/WorldBorder;"))
-    *///?}
+    //?}
     private static WorldBorder sendModifiedBorder(Level instance, Operation<WorldBorder> original, Entity entity, Level world) {
         BorderCache borderCache = getBorderCache(entity);
         if (borderCache != null) {

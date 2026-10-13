@@ -32,7 +32,7 @@ public class PlayerManagerMixin {
     @ModifyExpressionValue(method = "sendLevelInfo(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/ServerLevel;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getWorldBorder()Lnet/minecraft/world/level/border/WorldBorder;"))
     private WorldBorder sendModifiedBorder(WorldBorder original, ServerPlayer player, ServerLevel world) {
-        if (player == null || player.getUUID() == null) {
+        if (player == null) {
             return original;
         }
         BorderCache border = borders.get(player.getUUID());
@@ -57,7 +57,7 @@ public class PlayerManagerMixin {
 
     @WrapOperation(method = "addWorldborderListener(Lnet/minecraft/server/level/ServerLevel;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/border/WorldBorder;addListener(Lnet/minecraft/world/level/border/BorderChangeListener;)V"))
-    private void setMainWorld(WorldBorder instance, BorderChangeListener borderChangeListener, Operation<Void> original, @Local(argsOnly = true, name = "level") ServerLevel level) {
+    private void setMainWorld(WorldBorder instance, BorderChangeListener borderChangeListener, Operation<Void> original, @Local(argsOnly = true) ServerLevel level) {
         // Borders are per-player: vanilla updates go only to players without a personal border.
         // Damage/safezone stay empty like vanilla (it sends nothing for them either).
         instance.addListener(new BorderChangeListener() {

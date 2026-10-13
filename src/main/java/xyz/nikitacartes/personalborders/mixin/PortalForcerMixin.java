@@ -26,7 +26,7 @@ public class PortalForcerMixin implements EntityAdderImpl {
                     target = "Lnet/minecraft/server/level/ServerLevel;getWorldBorder()Lnet/minecraft/world/level/border/WorldBorder;"))
     private WorldBorder sendModifiedBorder(ServerLevel instance, Operation<WorldBorder> original) {
         BorderCache borderCache = getBorderCache(entity);
-        if (borderCache != null && entity != null) {
+        if (borderCache != null) {
             return borderCache.getWorldBorder(entity.level());
         }
         return original.call(instance);

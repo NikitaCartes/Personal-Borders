@@ -10,11 +10,11 @@ public class PersonalBordersLogger {
     private static final Logger logger = LogManager.getLogger("PersonalBorders");
 
     static void log(Level level, String message) {
-        logger.atLevel(level).log(Strings.concat("[PersonalBorders]: ", message));
+        logger.atLevel(level).log("[PersonalBorders]: {}", message);
     }
 
     static void log(Level level, String message, Throwable e) {
-        logger.atLevel(level).withThrowable(e).log("[PersonalBorders]: " + message);
+        logger.atLevel(level).withThrowable(e).log("[PersonalBorders]: {}", message);
     }
 
     public static void LogInfo(String message) {

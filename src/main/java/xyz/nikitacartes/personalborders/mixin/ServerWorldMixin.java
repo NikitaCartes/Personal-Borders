@@ -37,7 +37,7 @@ public class ServerWorldMixin {
         if (original && !(entity instanceof Player)) {
             BorderCache borderCache = getBorderCache(entity);
             if (borderCache != null) {
-                return borderCache.getWorldBorder(entity.level()) .isWithinBounds(pos);
+                return borderCache.getWorldBorder(entity.level()).isWithinBounds(pos);
             }
         }
         return original;

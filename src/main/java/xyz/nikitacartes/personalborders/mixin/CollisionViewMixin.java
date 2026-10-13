@@ -40,7 +40,7 @@ public interface CollisionViewMixin {
     private WorldBorder sendModifiedBorder(CollisionGetter instance, Operation<WorldBorder> original, @Local(argsOnly = true) ClipContext context) {
         Entity entity = ((EntityCollisionContext) context.collisionContext).getEntity();
         BorderCache borderCache = getBorderCache(entity);
-        if (borderCache != null && entity != null) {
+        if (borderCache != null) {
             return borderCache.getWorldBorder(entity.level());
         }
         return original.call(instance);

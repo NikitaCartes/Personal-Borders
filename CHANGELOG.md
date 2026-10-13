@@ -1,12 +1,20 @@
-### 1.0.0
-##### Minecraft 26.1, 26.2 — Fabric & NeoForge
+### 1.1.0
+##### Minecraft 1.21.x, 26.1-26.3,  Fabric & NeoForge
 
 1) Migrate to a Stonecutter multiloader project on a single Mojang-mapped source tree
 2) Add NeoForge support
-3) Add icon for mod
-4) Clean logs
+3) Support Minecraft 26.1–26.3
+4) Fix server-thread stalls: async LuckPerms loads with 5s throttle instead of blocking join, concurrent border map
+5) Forward vanilla `/worldborder` changes to players without a personal border
+6) Re-send personal border after dimension travel
+7) Clamp End-portal respawn against the overworld border
+8) Seed only missing LuckPerms template nodes
 
-Pre-26.1 targets remain on their per-version branches (1.21.1 … 1.21.11).
+### 1.0.0
+##### Minecraft 1.21.1-1.21.10
+
+1) Add icon for mod
+2) Clean logs
 
 ### 0.6.0
 ##### Minecraft 1.21.1
