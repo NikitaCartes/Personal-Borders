@@ -14,10 +14,13 @@ import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDelayPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDistancePacket;
 import net.minecraft.world.level.Level;
+//? if >=1.21.9 {
 import net.minecraft.world.level.storage.LevelData;
+//?} else {
+/*import net.minecraft.core.BlockPos;
+*///?}
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.border.BorderChangeListener;
-import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -58,33 +61,56 @@ public class PlayerManagerMixin {
     @WrapOperation(method = "addWorldborderListener(Lnet/minecraft/server/level/ServerLevel;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/border/WorldBorder;addListener(Lnet/minecraft/world/level/border/BorderChangeListener;)V"))
     private void setMainWorld(WorldBorder instance, BorderChangeListener borderChangeListener, Operation<Void> original, @Local(argsOnly = true) ServerLevel level) {
-        // Borders are per-player: vanilla updates go only to players without a personal border.
-        // Damage/safezone stay empty like vanilla (it sends nothing for them either).
+        // Vanilla updates go only to players without a personal border; damage/safezone stay empty like vanilla.
+        //? if >=1.21.9 {
         instance.addListener(new BorderChangeListener() {
-            @Override public void onSetSize(@NonNull WorldBorder border, double newSize) {
+            @Override public void onSetSize(WorldBorder border, double newSize) {
                 forward(level, new ClientboundSetBorderSizePacket(border));
             }
-            // 26.x added gameTime; both overloads so one file compiles everywhere (no @Override here).
-            public void onLerpSize(@NonNull WorldBorder border, double fromSize, double targetSize, long ticks, long gameTime) {
+            // Dual lerp overloads (26.x added gameTime); no @Override so all versions compile.
+            public void onLerpSize(WorldBorder border, double fromSize, double targetSize, long ticks, long gameTime) {
                 forward(level, new ClientboundSetBorderLerpSizePacket(border));
             }
             public void onLerpSize(WorldBorder border, double fromSize, double targetSize, long ticks) {
                 onLerpSize(border, fromSize, targetSize, ticks, 0L);
             }
-            @Override public void onSetCenter(@NonNull WorldBorder border, double x, double z) {
+            @Override public void onSetCenter(WorldBorder border, double x, double z) {
                 forward(level, new ClientboundSetBorderCenterPacket(border));
             }
-            @Override public void onSetWarningTime(@NonNull WorldBorder border, int time) {
+            @Override public void onSetWarningTime(WorldBorder border, int time) {
                 forward(level, new ClientboundSetBorderWarningDelayPacket(border));
             }
-            @Override public void onSetWarningBlocks(@NonNull WorldBorder border, int blocks) {
+            @Override public void onSetWarningBlocks(WorldBorder border, int blocks) {
                 forward(level, new ClientboundSetBorderWarningDistancePacket(border));
             }
-            @Override public void onSetDamagePerBlock(@NonNull WorldBorder border, double damagePerBlock) {
+            @Override public void onSetDamagePerBlock(WorldBorder border, double damagePerBlock) {
             }
-            @Override public void onSetSafeZone(@NonNull WorldBorder border, double safeZone) {
+            @Override public void onSetSafeZone(WorldBorder border, double safeZone) {
             }
         });
+        //?} else {
+        /*instance.addListener(new BorderChangeListener() {
+            @Override public void onBorderSizeSet(WorldBorder border, double newSize) {
+                forward(level, new ClientboundSetBorderSizePacket(border));
+            }
+            @Override public void onBorderSizeLerping(WorldBorder border, double fromSize, double targetSize, long ticks) {
+                forward(level, new ClientboundSetBorderLerpSizePacket(border));
+            }
+            @Override public void onBorderCenterSet(WorldBorder border, double x, double z) {
+                forward(level, new ClientboundSetBorderCenterPacket(border));
+            }
+            @Override public void onBorderSetWarningTime(WorldBorder border, int time) {
+                forward(level, new ClientboundSetBorderWarningDelayPacket(border));
+            }
+            @Override public void onBorderSetWarningBlocks(WorldBorder border, int blocks) {
+                forward(level, new ClientboundSetBorderWarningDistancePacket(border));
+            }
+            @Override public void onBorderSetDamagePerBlock(WorldBorder border, double damagePerBlock) {
+            }
+            @Override public void onBorderSetDamageSafeZOne(WorldBorder border, double safeZone) {
+            }
+        });
+        *///?}
     }
 
     @Unique

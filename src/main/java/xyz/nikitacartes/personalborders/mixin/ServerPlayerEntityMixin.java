@@ -84,9 +84,7 @@ public class ServerPlayerEntityMixin {
     }
     *///?}
 
-    // Vanilla sends the border init packet only on login/respawn (PlayerList.sendLevelInfo):
-    // re-send the personal border after dimension travel, else the old dimension's border
-    // stays on the client. changeDimension existed only until 1.21.1.
+    // Border init ships only on login/respawn: re-send after travel (teleport on 1.21.2+, changeDimension before).
     //? if >=1.21.2 {
     @Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At("RETURN"))
     private void onTeleportSendBorder(CallbackInfoReturnable<ServerPlayer> cir) {

@@ -5,7 +5,11 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.level.block.EndPortalBlock;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerLevel;
+//? if >=1.21.9 {
 import net.minecraft.world.level.storage.LevelData;
+//?} else {
+/*import net.minecraft.core.BlockPos;
+*///?}
 import net.minecraft.world.level.border.WorldBorder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,7 +29,7 @@ public class EndPortalBlockMixin {
     private LevelData.RespawnData sendModifiedBorder(LevelData.RespawnData original, @Local(argsOnly = true) ServerLevel currentLevel, @Local(argsOnly = true) Entity entity) {
         BorderCache borderCache = getBorderCache(entity);
         if (borderCache != null) {
-            // Respawn lands in the overworld: clamp against the overworld border, not the portal's level.
+            // Respawn lands in the overworld: clamp against its border, not the portal level's.
             ServerLevel overworld = currentLevel.getServer().overworld();
             WorldBorder border = borderCache.getWorldBorder(overworld);
             return getModifiedSpawnPoint(overworld, border, original);
