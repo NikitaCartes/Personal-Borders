@@ -18,6 +18,7 @@ public class BorderCache {
     private final WorldBorder overworldBorder;
     private final WorldBorder netherBorder;
     private final WorldBorder endBorder;
+    private final boolean vanilla;
 
     public BorderCache(Node defaultBorderNote, Node overworldBorderNode, Node netherBorderNode, Node endBorderNode) {
         WorldBorder defaultBorder = getBorderFromNode(defaultBorderNote, server.overworld().getWorldBorder(), 1);
@@ -25,6 +26,15 @@ public class BorderCache {
         this.overworldBorder = getBorderFromNode(overworldBorderNode, defaultBorder, 1);
         this.netherBorder = getBorderFromNode(netherBorderNode, defaultBorder, 8);
         this.endBorder = getBorderFromNode(endBorderNode, defaultBorder,1);
+        this.vanilla = isOff(defaultBorderNote) && isOff(overworldBorderNode) && isOff(netherBorderNode) && isOff(endBorderNode);
+    }
+
+    private static boolean isOff(Node node) {
+        return node == null || !node.getValue();
+    }
+
+    public boolean isVanilla() {
+        return vanilla;
     }
 
     public WorldBorder getOverworldBorder() {

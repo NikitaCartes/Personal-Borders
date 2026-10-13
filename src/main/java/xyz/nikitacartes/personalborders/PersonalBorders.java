@@ -109,18 +109,22 @@ public class PersonalBorders {
         permissionData.checkPermission("personal-borders.the_nether");
         permissionData.checkPermission("personal-borders.the_end");
 
-        boolean hasBorder = defaultGroup.getNodes().stream().anyMatch(node -> node.getKey().startsWith("personal-borders"));
-        if (hasBorder) {
+        Set<String> existingKeys = new HashSet<>();
+        for (Node node : defaultGroup.getNodes()) {
+            existingKeys.add(node.getKey());
+        }
+        Set<String> templateKeys = Set.of("personal-borders", "personal-borders.overworld", "personal-borders.the_nether", "personal-borders.the_end");
+        if (existingKeys.containsAll(templateKeys)) {
             return;
         }
 
         WorldBorder defaultBorder = PersonalBorders.server.overworld().getWorldBorder();
 
         NodeMap data = defaultGroup.data();
-        data.add(createNode("personal-borders", defaultBorder));
-        data.add(createNode("personal-borders.overworld", defaultBorder));
-        data.add(createNode("personal-borders.the_nether", defaultBorder));
-        data.add(createNode("personal-borders.the_end", defaultBorder));
+        if (!existingKeys.contains("personal-borders")) data.add(createNode("personal-borders", defaultBorder));
+        if (!existingKeys.contains("personal-borders.overworld")) data.add(createNode("personal-borders.overworld", defaultBorder));
+        if (!existingKeys.contains("personal-borders.the_nether")) data.add(createNode("personal-borders.the_nether", defaultBorder));
+        if (!existingKeys.contains("personal-borders.the_end")) data.add(createNode("personal-borders.the_end", defaultBorder));
 
         luckPerms.getGroupManager().saveGroup(defaultGroup);
     }

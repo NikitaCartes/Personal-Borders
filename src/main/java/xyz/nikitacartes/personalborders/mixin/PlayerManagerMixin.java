@@ -7,12 +7,19 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderLerpSizePacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDelayPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDistancePacket;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.border.BorderChangeListener;
+import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import xyz.nikitacartes.personalborders.utils.BorderCache;
 
@@ -50,8 +57,45 @@ public class PlayerManagerMixin {
 
     @WrapOperation(method = "addWorldborderListener(Lnet/minecraft/server/level/ServerLevel;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/border/WorldBorder;addListener(Lnet/minecraft/world/level/border/BorderChangeListener;)V"))
-    private void setMainWorld(WorldBorder instance, BorderChangeListener listener, Operation<Void> original) {
-        // Never registered: borders are per-player.
+    private void setMainWorld(WorldBorder instance, BorderChangeListener borderChangeListener, Operation<Void> original, @Local(argsOnly = true, name = "level") ServerLevel level) {
+        // Borders are per-player: vanilla updates go only to players without a personal border.
+        // Damage/safezone stay empty like vanilla (it sends nothing for them either).
+        instance.addListener(new BorderChangeListener() {
+            @Override public void onSetSize(@NonNull WorldBorder border, double newSize) {
+                forward(level, new ClientboundSetBorderSizePacket(border));
+            }
+            // 26.x added gameTime; both overloads so one file compiles everywhere (no @Override here).
+            public void onLerpSize(@NonNull WorldBorder border, double fromSize, double targetSize, long ticks, long gameTime) {
+                forward(level, new ClientboundSetBorderLerpSizePacket(border));
+            }
+            public void onLerpSize(WorldBorder border, double fromSize, double targetSize, long ticks) {
+                onLerpSize(border, fromSize, targetSize, ticks, 0L);
+            }
+            @Override public void onSetCenter(@NonNull WorldBorder border, double x, double z) {
+                forward(level, new ClientboundSetBorderCenterPacket(border));
+            }
+            @Override public void onSetWarningTime(@NonNull WorldBorder border, int time) {
+                forward(level, new ClientboundSetBorderWarningDelayPacket(border));
+            }
+            @Override public void onSetWarningBlocks(@NonNull WorldBorder border, int blocks) {
+                forward(level, new ClientboundSetBorderWarningDistancePacket(border));
+            }
+            @Override public void onSetDamagePerBlock(@NonNull WorldBorder border, double damagePerBlock) {
+            }
+            @Override public void onSetSafeZone(@NonNull WorldBorder border, double safeZone) {
+            }
+        });
+    }
+
+    @Unique
+    private static void forward(ServerLevel level, Packet<?> packet) {
+        if (server == null) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (!p.level().dimension().equals(level.dimension())) continue;
+            BorderCache c = borders.get(p.getUUID());
+            if (c != null && !c.isVanilla()) continue;
+            p.connection.send(packet);
+        }
     }
 
     // 1.21.9: the spawn BlockPos became RespawnData.

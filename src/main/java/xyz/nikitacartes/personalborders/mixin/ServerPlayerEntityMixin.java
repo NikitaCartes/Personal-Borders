@@ -4,9 +4,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.nikitacartes.personalborders.utils.BorderCache;
 //? if >=1.21.3 {
 import net.minecraft.world.level.portal.TeleportTransition;
 //?} else {
@@ -81,4 +83,28 @@ public class ServerPlayerEntityMixin {
         pendingBorderCache = getBorderCache((ServerPlayer) (Object) this);
     }
     *///?}
+
+    // Vanilla sends the border init packet only on login/respawn (PlayerList.sendLevelInfo):
+    // re-send the personal border after dimension travel, else the old dimension's border
+    // stays on the client. changeDimension existed only until 1.21.1.
+    //? if >=1.21.2 {
+    @Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At("RETURN"))
+    private void onTeleportSendBorder(CallbackInfoReturnable<ServerPlayer> cir) {
+        resendPersonalBorder();
+    }
+    //?} else {
+    /*@Inject(method = "changeDimension(Lnet/minecraft/world/level/portal/DimensionTransition;)Lnet/minecraft/world/entity/Entity;", at = @At("RETURN"))
+    private void onTeleportSendBorder(CallbackInfoReturnable<net.minecraft.world.entity.Entity> cir) {
+        resendPersonalBorder();
+    }
+    *///?}
+
+    @Unique
+    private void resendPersonalBorder() {
+        ServerPlayer self = (ServerPlayer) (Object) this;
+        BorderCache borderCache = borders.get(self.getUUID());
+        if (borderCache != null && !borderCache.isVanilla()) {
+            borderCache.sendBorder(self);
+        }
+    }
 }
