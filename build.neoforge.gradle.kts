@@ -1,7 +1,7 @@
 plugins {
     id("java")
     kotlin("jvm") version "2.4.0"
-    id("net.neoforged.moddev") version "2.0.147"
+    id("net.neoforged.moddev") version "2.0.150"
     id("com.google.devtools.ksp") version "2.3.9"
     id("dev.kikugie.fletching-table.neoforge") version "0.1.0-alpha.22"
     id("me.modmuss50.mod-publish-plugin") version "2.2.0"
@@ -49,9 +49,9 @@ neoForge {
 
 dependencies {
     // MixinExtras via jar-in-jar: Fabric ships it with the loader, NeoForge does not.
-    implementation("io.github.llamalad7:mixinextras-neoforge:0.5.4")
-    jarJar("io.github.llamalad7:mixinextras-neoforge:0.5.4") {
-        version { strictly("[0.5.4,)"); prefer("0.5.4") }
+    implementation("io.github.llamalad7:mixinextras-neoforge:0.5.5")
+    jarJar("io.github.llamalad7:mixinextras-neoforge:0.5.5") {
+        version { strictly("[0.5.5,)"); prefer("0.5.5") }
     }
 
     // LuckPerms API (provided at runtime by the LuckPerms mod)

@@ -10,7 +10,7 @@ pluginManagement {
 }
 
 plugins {
-    id("dev.kikugie.stonecutter") version "0.9.2"
+    id("dev.kikugie.stonecutter") version "0.9.8"
     // Nodes need Java 21 and Java 25, so a missing toolchain is downloaded.
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
 }
@@ -28,10 +28,12 @@ stonecutter {
         deobfuscated.forEach { mc ->
             versions("$mc-fabric" to mc).buildscript("build.fabric-deobf.gradle.kts")
         }
+        versions("26.4-fabric" to "26.4").buildscript("build.fabric-deobf.gradle.kts")
         // NeoForge is on Mojang names everywhere, so one buildscript covers every node.
         (obfuscated + deobfuscated).forEach { mc ->
             versions("$mc-neoforge" to mc).buildscript("build.neoforge.gradle.kts")
         }
+        versions("26.4-neoforge" to "26.4").buildscript("build.neoforge.gradle.kts")
         vcsVersion = "26.1-fabric"
     }
 }
