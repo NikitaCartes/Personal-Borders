@@ -49,7 +49,7 @@ public class PlayerManagerMixin {
         } else if (world.dimension().equals(Level.NETHER)) {
             LogDebug("Sent nether border to " + player.getScoreboardName());
             LogDebug("{x: " + border.getNetherBorder().getCenterX() + ", z: " + border.getNetherBorder().getCenterZ() + ", distance: " + border.getNetherBorder().getSize() + "}");
-            return border.getNetherBorder();
+            return BorderCache.clientBorder(border.getNetherBorder(), world);
         } else if (world.dimension().equals(Level.END)) {
             LogDebug("Sent end border to " + player.getScoreboardName());
             LogDebug("{x: " + border.getEndBorder().getCenterX() + ", z: " + border.getEndBorder().getCenterZ() + ", distance: " + border.getEndBorder().getSize() + "}");
@@ -117,7 +117,10 @@ public class PlayerManagerMixin {
     private static void forward(ServerLevel level, Packet<?> packet) {
         if (server == null) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            // Before 1.21.9 only the overworld border has this listener, and vanilla sends its updates to every dimension.
+            //? if >=1.21.9 {
             if (!p.level().dimension().equals(level.dimension())) continue;
+            //?}
             BorderCache c = borders.get(p.getUUID());
             if (c != null && !c.isVanilla()) continue;
             p.connection.send(packet);

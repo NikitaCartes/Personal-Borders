@@ -6,10 +6,10 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.entity.Entity;
 //? if >=26.4 {
-/*import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
-*///?}
+//?}
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.ClipContext;
@@ -27,7 +27,7 @@ import static xyz.nikitacartes.personalborders.PersonalBorders.*;
 public interface CollisionViewMixin {
 
     //? if >=26.4 {
-    /*@WrapOperation(method = "noBorderCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z",
+    @WrapOperation(method = "noBorderCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/CollisionGetter;noBorderCollision(DDLnet/minecraft/world/phys/AABB;)Z"))
     private boolean sendModifiedBorder264(CollisionGetter instance, double x, double z, AABB aabb, Operation<Boolean> original, @Local(argsOnly = true) Entity entity) {
@@ -39,8 +39,8 @@ public interface CollisionViewMixin {
         }
         return original.call(instance, x, z, aabb);
     }
-    *///?} else {
-    @WrapOperation(method = "borderCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+    //?} else {
+    /*@WrapOperation(method = "borderCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/CollisionGetter;getWorldBorder()Lnet/minecraft/world/level/border/WorldBorder;"))
     private WorldBorder sendModifiedBorder(CollisionGetter instance, Operation<WorldBorder> original, @Local(argsOnly = true) Entity entity) {
@@ -50,7 +50,7 @@ public interface CollisionViewMixin {
         }
         return original.call(instance);
     }
-    //?}
+    *///?}
 
     // clipIncludingBorder exists from 1.21.2 on.
     //? if >=1.21.3 {

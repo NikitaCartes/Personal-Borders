@@ -91,7 +91,7 @@ tasks.named("createMinecraftArtifacts") {
 }
 
 tasks.jar {
-    from("LICENSE")
+    from(rootProject.file("LICENSE"))
 }
 
 fletchingTable {
