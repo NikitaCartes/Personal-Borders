@@ -1,5 +1,5 @@
 ## Personal Borders  
-Fabric mod that adds player-specific world borders using LuckPerms permissions.  
+Fabric and NeoForge mod that adds player-specific world borders using LuckPerms permissions.  
 ![screenshot.png](screenshot.png)
 
 ### Features
@@ -18,6 +18,7 @@ Parameters of the border are stored in the permission node as context values tha
 - `center.x`, `center.z`: coordinates of the border center
 - `distance`: size of the border (diameter)
 - `warning.distance`: distance from the border at which the player's screen starts to tint red
+- `warning.time`: warning time in seconds
 - `damage.amount`: damage dealt to the player per second per block when outside the border
 - `damage.buffer`: distance from the border at which the player starts taking damage
 
@@ -28,4 +29,4 @@ Example:
 
 [Discord](https://discord.gg/UY4nhvUzaK)
 
-This mod requires [Fabric API](https://modrinth.com/mod/fabric-api) and [LuckPerms](https://modrinth.com/plugin/luckperms) to be installed on the server.
+This mod requires [LuckPerms](https://modrinth.com/plugin/luckperms) to be installed on the server, and [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric.
